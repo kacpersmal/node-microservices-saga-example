@@ -1,0 +1,106 @@
+### Individual Services: Test Each Service Independently
+### These endpoints allow direct testing of each microservice
+
+#########################################
+### ORDERS SERVICE (Port 3000)
+#########################################
+
+### Health check - Orders service
+GET http://localhost:3000/health
+Content-Type: application/json
+
+###
+
+### Get all orders
+GET http://localhost:3000/orders
+Content-Type: application/json
+
+###
+
+### Get specific order
+GET http://localhost:3000/orders/{orderId}
+Content-Type: application/json
+
+###
+
+#########################################
+### INVENTORY SERVICE (Port 3001)
+#########################################
+
+### Health check - Inventory service
+GET http://localhost:3001/health
+Content-Type: application/json
+
+###
+
+### Get stock levels
+GET http://localhost:3001/stock
+Content-Type: application/json
+
+###
+
+### Direct reserve call (normally called by Orders service)
+POST http://localhost:3001/reserve
+Content-Type: application/json
+
+{
+  "orderId": "test-order-123",
+  "items": [
+    {
+      "productId": "product-1",
+      "quantity": 1
+    }
+  ]
+}
+
+###
+
+### Release reservation (use reservationId from previous response)
+POST http://localhost:3001/release/{reservationId}
+Content-Type: application/json
+
+###
+
+#########################################
+### PAYMENT SERVICE (Port 3002)
+#########################################
+
+### Health check - Payment service
+GET http://localhost:3002/health
+Content-Type: application/json
+
+###
+
+### Get all payments
+GET http://localhost:3002/payments
+Content-Type: application/json
+
+###
+
+### Direct charge call (normally called by Orders service)
+POST http://localhost:3002/charge
+Content-Type: application/json
+
+{
+  "orderId": "test-order-456",
+  "amount": 100.00
+}
+
+###
+
+### Enable failure for next payment (demo feature)
+POST http://localhost:3002/fail-next
+Content-Type: application/json
+
+###
+
+### Try a charge after enabling failure
+POST http://localhost:3002/charge
+Content-Type: application/json
+
+{
+  "orderId": "test-order-789",
+  "amount": 50.00
+}
+
+###

@@ -1,0 +1,57 @@
+### Payment Failure: Saga Compensation Flow
+### This demonstrates automatic compensation when payment fails
+
+### Step 1: Check initial inventory levels
+GET http://localhost:3001/stock
+Content-Type: application/json
+
+###
+
+### Step 2: Enable payment failure for next transaction
+POST http://localhost:3002/fail-next
+Content-Type: application/json
+
+###
+
+### Step 3: Create order (payment will fail, triggering compensation)
+POST http://localhost:3000/orders
+Content-Type: application/json
+
+{
+  "userId": "user-456",
+  "items": [
+    {
+      "productId": "product-1",
+      "quantity": 3,
+      "price": 25.00
+    }
+  ]
+}
+
+###
+
+### Step 4: Get order status (check after a moment)
+# Replace {orderId} with the ID from the previous response
+GET http://localhost:3000/orders/{orderId}
+Content-Type: application/json
+
+###
+
+### Step 5: Verify inventory was RELEASED (not reduced)
+GET http://localhost:3001/stock
+Content-Type: application/json
+
+###
+
+### Step 6: Check all orders to see both success and failure
+GET http://localhost:3000/orders
+Content-Type: application/json
+
+###
+
+### Expected Result:
+# - Order status should be CANCELLED
+# - Saga step should be COMPENSATED
+# - Inventory should be restored (compensation worked!)
+# - Error message should indicate payment failure
+# - No charge was made to payment service

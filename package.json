@@ -1,0 +1,28 @@
+{
+  "name": "node-microservices-saga-example",
+  "version": "1.0.0",
+  "description": "Saga pattern orchestration example with Node.js microservices",
+  "private": true,
+  "workspaces": [
+    "services/*",
+    "shared"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "dev": "concurrently \"npm run dev -w orders\" \"npm run dev -w inventory\" \"npm run dev -w payment\"",
+    "start": "npm run dev",
+    "clean": "npm run clean --workspaces"
+  },
+  "keywords": [
+    "saga",
+    "microservices",
+    "distributed-transactions",
+    "orchestration",
+    "compensation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

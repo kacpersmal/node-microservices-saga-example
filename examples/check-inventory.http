@@ -1,0 +1,50 @@
+### Check Inventory: Monitor Stock Levels
+### Use these to check inventory before and after orders
+
+### Get current stock levels
+GET http://localhost:3001/stock
+Content-Type: application/json
+
+###
+
+### Health check - Inventory service
+GET http://localhost:3001/health
+Content-Type: application/json
+
+###
+
+### Insufficient Stock Test: Try to order more than available
+POST http://localhost:3000/orders
+Content-Type: application/json
+
+{
+  "userId": "user-789",
+  "items": [
+    {
+      "productId": "product-1",
+      "quantity": 200,
+      "price": 25.00
+    }
+  ]
+}
+
+###
+
+### Check order status (should fail at reservation step)
+# Replace {orderId} with the ID from the previous response
+GET http://localhost:3000/orders/{orderId}
+Content-Type: application/json
+
+###
+
+### Verify stock levels unchanged after failed reservation
+GET http://localhost:3001/stock
+Content-Type: application/json
+
+###
+
+### Expected Result for Insufficient Stock:
+# - Order status should be CANCELLED
+# - Saga step should be RESERVE_FAILED
+# - Inventory levels should be UNCHANGED
+# - No compensation needed (reservation never succeeded)

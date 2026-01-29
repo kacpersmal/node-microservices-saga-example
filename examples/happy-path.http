@@ -1,0 +1,55 @@
+### Happy Path: Complete Successful Order Flow
+### This demonstrates the full saga orchestration without failures
+
+### Step 1: Check initial inventory levels
+GET http://localhost:3001/stock
+Content-Type: application/json
+
+###
+
+### Step 2: Create a new order (will automatically execute saga)
+POST http://localhost:3000/orders
+Content-Type: application/json
+
+{
+  "userId": "user-123",
+  "items": [
+    {
+      "productId": "product-1",
+      "quantity": 2,
+      "price": 25.00
+    },
+    {
+      "productId": "product-2",
+      "quantity": 1,
+      "price": 50.00
+    }
+  ]
+}
+
+###
+
+### Step 3: Get order status (check after a moment for saga completion)
+# Replace {orderId} with the ID from the previous response
+GET http://localhost:3000/orders/{orderId}
+Content-Type: application/json
+
+###
+
+### Step 4: Verify inventory was reduced
+GET http://localhost:3001/stock
+Content-Type: application/json
+
+###
+
+### Step 5: Check all orders
+GET http://localhost:3000/orders
+Content-Type: application/json
+
+###
+
+### Expected Result:
+# - Order status should be COMPLETED
+# - Inventory should be reduced by the ordered quantities
+# - Payment should be CAPTURED
+# - No compensation occurred

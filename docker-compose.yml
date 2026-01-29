@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  orders:
+    build:
+      context: .
+      dockerfile: services/orders/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - INVENTORY_URL=http://inventory:3001
+      - PAYMENT_URL=http://payment:3002
+    depends_on:
+      - inventory
+      - payment
+    networks:
+      - saga-network
+
+  inventory:
+    build:
+      context: .
+      dockerfile: services/inventory/Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+    networks:
+      - saga-network
+
+  payment:
+    build:
+      context: .
+      dockerfile: services/payment/Dockerfile
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+    networks:
+      - saga-network
+
+networks:
+  saga-network:
+    driver: bridge
